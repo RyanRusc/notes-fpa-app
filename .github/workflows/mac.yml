@@ -1,0 +1,54 @@
+# Notes FPA – compile l'app macOS (Apple Silicon + Intel) et vérifie qu'elle démarre.
+name: macOS
+on:
+  push:
+    branches: [mac-build]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      VERSION: '1.11'
+      OUT: ${{ github.workspace }}/out
+      BUNDLE: ${{ github.workspace }}/desktop/src-tauri/target/universal-apple-darwin/release/bundle
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust
+        run: |
+          rustup toolchain install 1.100 --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin
+          rustup default 1.100
+      - name: Compilation
+        working-directory: desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npx tauri build --target universal-apple-darwin --bundles app,dmg --config build-config.json --ci -- --locked
+      - name: Vérifications
+        run: |
+          mkdir -p "$OUT"
+          APP="$BUNDLE/macos/Notes FPA.app"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          lipo "$APP/Contents/MacOS/notes-fpa" -verify_arch arm64 x86_64
+          test "$(defaults read "$APP/Contents/Info" CFBundleShortVersionString)" = "$VERSION.0"
+          COPYFILE_DISABLE=1 tar -C "$BUNDLE/macos" -czf "$OUT/Notes-FPA-$VERSION.app.tar.gz" "Notes FPA.app"
+          cp "$BUNDLE"/dmg/*.dmg "$OUT/Notes-FPA-$VERSION.dmg"
+          hdiutil verify "$OUT/Notes-FPA-$VERSION.dmg"
+      - name: Démarrage réel (la page doit écrire son fichier de données)
+        run: |
+          DATA="$HOME/Library/Application Support/notes_fpa/notes.json"
+          open "$BUNDLE/macos/Notes FPA.app"
+          for _ in $(seq 60); do [ -s "$DATA" ] && break; sleep 1; done
+          sleep 3
+          screencapture -x "$OUT/capture.png" || true
+          pgrep -x notes-fpa
+          test -s "$DATA"
+          python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["modules"]), "modules")' "$DATA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mac
+          path: out/
+          retention-days: 3

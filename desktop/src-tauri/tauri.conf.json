@@ -1,0 +1,56 @@
+{
+	"$schema": "https://schema.tauri.app/config/2",
+	"productName": "Notes FPA",
+	"version": "1.0.0",
+	"identifier": "ch.ryanrusc.notesfpa",
+	"build": {
+		"frontendDist": "../../dist-desktop"
+	},
+	"app": {
+		"withGlobalTauri": true,
+		"windows": [
+			{
+				"label": "main",
+				"title": "Notes FPA",
+				"width": 1200,
+				"height": 820,
+				"minWidth": 380,
+				"minHeight": 500,
+				"center": true
+			}
+		],
+		"security": {
+			"csp": null
+		}
+	},
+	"bundle": {
+		"active": true,
+		"targets": ["nsis"],
+		"createUpdaterArtifacts": true,
+		"publisher": "Ryan Rusconi",
+		"copyright": "© 2026 Ryan Rusconi – usage personnel autorisé, redistribution ou modification interdite sans accord de l'auteur.",
+		"shortDescription": "Suivi des notes de la FPA Informatique CFC",
+		"category": "Education",
+		"icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+		"macOS": {
+			"minimumSystemVersion": "11.0",
+			"signingIdentity": "-"
+		},
+		"windows": {
+			"webviewInstallMode": { "type": "skip" },
+			"nsis": {
+				"installMode": "currentUser",
+				"compression": "none",
+				"languages": ["French"],
+				"displayLanguageSelector": false
+			}
+		}
+	},
+	"plugins": {
+		"updater": {
+			"pubkey": "REMPLACÉ AU BUILD (desktop/updater.pub)",
+			"endpoints": ["REMPLACÉ AU BUILD"],
+			"windows": { "installMode": "passive" }
+		}
+	}
+}

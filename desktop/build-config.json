@@ -1,0 +1,14 @@
+{
+	"version": "1.11.0",
+	"bundle": {
+		"createUpdaterArtifacts": false
+	},
+	"plugins": {
+		"updater": {
+			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZEQkU1MEYwOUVFRkNFQUUKUldTdXp1K2U4RkMrYlYwNHp4MTNzUTlLTGQ5NFBubEVTQ0hFdHBEUWJKL2tmTlEwSTgwZHFxbGgK",
+			"endpoints": [
+				"https://github.com/RyanRusc/notes-fpa-app/releases/latest/download/latest.json"
+			]
+		}
+	}
+}
